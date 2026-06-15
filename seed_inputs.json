@@ -1,0 +1,77 @@
+{
+  "_about": "Trial seed dataset for the barrister tax engine. INPUTS ONLY — it populates exactly the human-owned ranges (Settings, Receipts blue columns, Expenses, History, Bank) and carries NO derived value. Fully synthetic: no real client names, matters, or figures — it is safe to commit to a repo. Pinned to a fixed as_at_date so the run is deterministic. Feed this to the loader; the engine derives everything else. The expected dashboard output is in seed_expected.json (kept separate so this file stays inputs-only).",
+  "_pinned": { "as_at_date": "2026-10-05", "note": "183 days into 2026/27; two full MTD quarters of data; VAT period Jul–Sep is the open one" },
+
+  "settings": {
+    "tax_year": "2026/27",
+    "tax_year_start": "2026-04-06",
+    "tax_year_end": "2027-04-05",
+    "personal_allowance": 12570,
+    "basic_rate_band_width": 37700,
+    "additional_rate_threshold": 125140,
+    "taper_start": 100000,
+    "basic_rate": 0.20,
+    "higher_rate": 0.40,
+    "additional_rate": 0.45,
+    "class4_lpl": 12570,
+    "class4_upl": 50270,
+    "class4_main_rate": 0.06,
+    "class4_upper_rate": 0.02,
+    "vat_rate": 0.20,
+    "vat_scheme": "cash",
+    "vat_period_start": "2026-07-01",
+    "vat_period_end": "2026-09-30",
+    "default_rent_pct": 0.20,
+    "other_taxable_income": 0,
+    "manual_delta": 50000,
+    "savings_pot": 20000,
+    "expenses_float_pct": 0.042,
+    "gross_pension": 12000,
+    "divergence_flag_threshold": 0.20,
+    "poa_threshold": 1000,
+    "_manual_delta_note": "represents an expected major brief landing later in the year"
+  },
+
+  "receipts": [
+    { "row_id": "rcpt-001", "date_received": "2026-04-10", "reference": "Smith v Jones",       "fee_ex_vat": 3840, "rent_ex_vat": 768,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-002", "date_received": "2026-04-18", "reference": "Re: ABC Ltd",          "fee_ex_vat": 1800, "rent_ex_vat": 360,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-003", "date_received": "2026-04-28", "reference": "Crown v Patel",        "fee_ex_vat": 5400, "rent_ex_vat": 1080, "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-004", "date_received": "2026-05-09", "reference": "Conference — Hadley",  "fee_ex_vat": 1020, "rent_ex_vat": 204,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-005", "date_received": "2026-05-16", "reference": "Family — W matter",    "fee_ex_vat": 2640, "rent_ex_vat": 528,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-006", "date_received": "2026-05-23", "reference": "Tribunal — Okafor",    "fee_ex_vat": 4560, "rent_ex_vat": 912,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-007", "date_received": "2026-06-02", "reference": "Drafting — Meridian",  "fee_ex_vat": 1440, "rent_ex_vat": 288,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-008", "date_received": "2026-06-05", "reference": "R v Coleman",          "fee_ex_vat": 4320, "rent_ex_vat": 864,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-009", "date_received": "2026-06-09", "reference": "Re: DEF — appeal",     "fee_ex_vat": 3300, "rent_ex_vat": 660,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-010", "date_received": "2026-06-12", "reference": "Conference — Lin",     "fee_ex_vat": 1140, "rent_ex_vat": 228,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-011", "date_received": "2026-07-10", "reference": "R v Stone",            "fee_ex_vat": 6000, "rent_ex_vat": 1200, "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-012", "date_received": "2026-07-24", "reference": "Advisory — Trent Ltd", "fee_ex_vat": 2000, "rent_ex_vat": 400,  "other_deductions_ex_vat": 0 },
+    { "row_id": "rcpt-013", "date_received": "2026-08-14", "reference": "Tribunal — Mensah",    "fee_ex_vat": 4000, "rent_ex_vat": 800,  "other_deductions_ex_vat": 200, "_note": "exercises other_deductions (e.g. a chambers levy)" },
+    { "row_id": "rcpt-014", "date_received": "2026-09-04", "reference": "Conference — Avery",   "fee_ex_vat": 3000, "rent_ex_vat": 300,  "other_deductions_ex_vat": 0,   "_note": "RENT OVERRIDE — 10%, not the 20% default" },
+    { "row_id": "rcpt-015", "date_received": "2026-09-22", "reference": "Drafting — Pinnacle",  "fee_ex_vat": 1500, "rent_ex_vat": 300,  "other_deductions_ex_vat": 0 }
+  ],
+
+  "expenses": [
+    { "row_id": "exp-001", "date": "2026-04-08", "description": "Practising certificate (BSB)", "net_ex_vat": 1500, "vat": 0,   "_vat_treatment": "outside scope" },
+    { "row_id": "exp-002", "date": "2026-04-12", "description": "PII insurance",                "net_ex_vat": 900,  "vat": 0,   "_vat_treatment": "exempt" },
+    { "row_id": "exp-003", "date": "2026-04-25", "description": "Rail — Leeds",                 "net_ex_vat": 140,  "vat": 0,   "_vat_treatment": "zero-rated" },
+    { "row_id": "exp-004", "date": "2026-05-02", "description": "Laptop",                       "net_ex_vat": 1100, "vat": 220, "_vat_treatment": "standard" },
+    { "row_id": "exp-005", "date": "2026-05-15", "description": "Westlaw subscription",         "net_ex_vat": 600,  "vat": 120, "_vat_treatment": "standard" },
+    { "row_id": "exp-006", "date": "2026-06-01", "description": "CPD course",                   "net_ex_vat": 350,  "vat": 70,  "_vat_treatment": "standard" },
+    { "row_id": "exp-007", "date": "2026-06-10", "description": "Stationery / printing",        "net_ex_vat": 80,   "vat": 16,  "_vat_treatment": "standard" },
+    { "row_id": "exp-008", "date": "2026-07-31", "description": "Rail — Manchester hearing",    "net_ex_vat": 180,  "vat": 0,   "_vat_treatment": "zero-rated" },
+    { "row_id": "exp-009", "date": "2026-08-20", "description": "Practitioner texts",           "net_ex_vat": 250,  "vat": 50,  "_vat_treatment": "standard" }
+  ],
+
+  "history": [
+    { "tax_year": "2023/24", "turnover": 180000, "chambers_fees": 36000, "other_expenses": 6000, "taxable_profit": 138000, "income_tax_plus_class4": 52300, "_note": "filed under 2023/24 rates (Class 4 main rate was 9%) — engine does NOT recompute" },
+    { "tax_year": "2024/25", "turnover": 125000, "chambers_fees": 25000, "other_expenses": 7000, "taxable_profit": 93000,  "income_tax_plus_class4": 27749 },
+    { "tax_year": "2025/26", "turnover": 190000, "chambers_fees": 38000, "other_expenses": 8000, "taxable_profit": 144000, "income_tax_plus_class4": 55140, "_note": "most recent ⇒ sizes the 2026/27 POA base" }
+  ],
+
+  "bank": [
+    { "date": "2026-04-15", "amount": 3686.40, "description": "FPS credit — Smith v Jones", "matched_receipt_id": "rcpt-001" },
+    { "date": "2026-05-03", "amount": 5184.00, "description": "FPS credit — Crown v Patel",  "matched_receipt_id": "rcpt-003" },
+    { "date": "2026-06-20", "amount": 2750.00, "description": "FPS credit — unidentified",   "matched_receipt_id": null, "_note": "unmatched — should surface as 'no receipt logged'" },
+    { "date": "2026-07-18", "amount": 5760.00, "description": "FPS credit — R v Stone",      "matched_receipt_id": "rcpt-011" }
+  ]
+}

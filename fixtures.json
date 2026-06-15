@@ -1,0 +1,112 @@
+{
+  "_about": "Golden fixtures for the barrister tax engine. Each case isolates ONE rule. Expected values were derived independently of any implementation (by marginal-rate reasoning, cross-checked against HMRC worked examples and the reference workbook's filed History figures). Implement to SPEC.md and make these pass; do NOT read these expected values into the logic. All money in GBP. tax_year = 2026/27.",
+  "_tolerances": { "exact": 0.01, "annualised_or_rate_derived": 1.0 },
+
+  "income_tax_no_pension": {
+    "_fn": "income_tax(total_income, gross_pension=0)",
+    "it_basic_30000":  { "total_income": 30000,  "expect": 3486.00 },
+    "it_higher_60000": { "total_income": 60000,  "expect": 11432.00 },
+    "it_taper_110000": { "total_income": 110000, "expect": 33432.00, "note": "60% taper zone: PA tapered to 7570" },
+    "it_addl_150000":  { "total_income": 150000, "expect": 53703.00, "note": "HMRC anchor: 45% applies to 24860 = 11187" }
+  },
+
+  "class4": {
+    "_fn": "class4(profit)",
+    "c4_below_lpl_10000": { "profit": 10000, "expect": 0.00 },
+    "c4_35000":           { "profit": 35000, "expect": 1345.80, "note": "EXTERNAL ANCHOR — HMRC worked example" },
+    "c4_45000":           { "profit": 45000, "expect": 1945.80, "note": "EXTERNAL ANCHOR — HMRC worked example" },
+    "c4_80000":           { "profit": 80000, "expect": 2856.60, "note": "crosses UPL: 6% to 50270 then 2%" }
+  },
+
+  "income_tax_with_pension": {
+    "_fn": "income_tax(total_income, gross_pension)  [relief at source]",
+    "it_pension_97152":           { "total_income": 97152,    "gross_pension": 12000, "expect": 23892.80, "note": "reference workbook shows 23893" },
+    "it_pension_taper_113362_40": { "total_income": 113362.40, "gross_pension": 12000, "expect": 30649.44, "note": "taper zone with pension; PA restored to 11888.80" },
+    "hr_relief_taper": {
+      "_fn": "income_tax(P,0) - income_tax(P,12000)",
+      "total_income": 113362.40, "gross_pension": 12000, "expect": 4800.00,
+      "note": "higher-rate relief in the taper zone = 60% effect (40% band-extension + PA restoration)"
+    }
+  },
+
+  "receipt_derivation": {
+    "_fn": "per-receipt columns, SPEC §4, vat_rate=0.20",
+    "receipt_mensah": {
+      "input": { "fee_ex_vat": 4000, "rent_ex_vat": 800, "other_deductions_ex_vat": 200 },
+      "expect": {
+        "fee_vat": 800.00, "rent_vat": 160.00, "other_vat": 40.00,
+        "gross_fee_incl_vat": 4800.00, "net_expected_to_land": 3600.00,
+        "output_vat": 800.00, "input_vat_reclaim": 200.00,
+        "net_vat_this_receipt": 600.00, "taxable_profit": 3000.00
+      },
+      "note": "exercises the other_deductions column"
+    },
+    "receipt_avery_override": {
+      "input": { "fee_ex_vat": 3000, "rent_ex_vat": 300, "other_deductions_ex_vat": 0 },
+      "expect": {
+        "fee_vat": 600.00, "rent_vat": 60.00, "other_vat": 0.00,
+        "gross_fee_incl_vat": 3600.00, "net_expected_to_land": 3240.00,
+        "output_vat": 600.00, "input_vat_reclaim": 60.00,
+        "net_vat_this_receipt": 540.00, "taxable_profit": 2700.00
+      },
+      "note": "rent overridden to 10%, not the 20% default"
+    }
+  },
+
+  "mtd_quarter": {
+    "_fn": "quarter_of(date), tax_year 2026/27",
+    "q1_boundary_05jul": { "date": "2026-07-05", "expect": "Q1" },
+    "q2_boundary_06jul": { "date": "2026-07-06", "expect": "Q2" },
+    "q2_05oct":          { "date": "2026-10-05", "expect": "Q2" },
+    "q3_boundary_06oct": { "date": "2026-10-06", "expect": "Q3" },
+    "q4_05apr":          { "date": "2027-04-05", "expect": "Q4" }
+  },
+
+  "vat_period_window": {
+    "_fn": "net_vat_this_period, cash basis, SPEC §11",
+    "period": { "vat_period_start": "2026-07-01", "vat_period_end": "2026-09-30" },
+    "receipts": [
+      { "date": "2026-07-05", "fee_ex_vat": 9999, "rent_ex_vat": 9999, "_note": "OUT of period — must be excluded" },
+      { "date": "2026-07-10", "fee_ex_vat": 1000, "rent_ex_vat": 200, "other_deductions_ex_vat": 0 }
+    ],
+    "expenses": [
+      { "date": "2026-08-20", "net_ex_vat": 100, "vat": 20 }
+    ],
+    "expect": { "output_in_period": 200.00, "input_in_period": 60.00, "net_vat_this_period": 140.00 },
+    "note": "output 200 (on the 10 Jul fee) − input [rent VAT 40 + expense VAT 20] = 140; the 5 Jul row is excluded"
+  },
+
+  "days_elapsed": {
+    "_fn": "(as_at - tax_year_start).days + 1  [inclusive]",
+    "days_15jun": { "as_at": "2026-06-15", "tax_year_start": "2026-04-06", "expect": 71 },
+    "days_5oct":  { "as_at": "2026-10-05", "tax_year_start": "2026-04-06", "expect": 183 }
+  },
+
+  "live_projection": {
+    "_fn": "taxable_profit_to_date / (days_elapsed/365)",
+    "projection_31768_183d": { "taxable_profit_to_date": 31768, "days_elapsed": 183, "expect": 63362.40, "tol": 1.0 }
+  },
+
+  "divergence_flag": {
+    "_fn": "|（working_estimate - historical_avg)/historical_avg| > threshold ? CHECK : OK",
+    "threshold": 0.20,
+    "flag_check_runrate_only":  { "working_estimate": 63362.40,  "historical_avg": 125000, "expect_pct": -49.3, "expect_flag": "CHECK", "note": "run-rate alone, no delta" },
+    "flag_ok_with_delta":       { "working_estimate": 113362.40, "historical_avg": 125000, "expect_pct": -9.3,  "expect_flag": "OK",    "note": "after +50000 manual delta" }
+  },
+
+  "poa_chaining": {
+    "_fn": "payments on account, SPEC §13",
+    "poa_below_threshold": { "prior_year_liability": 800, "poa_threshold": 1000, "expect_each_poa": 0.00, "note": "below threshold ⇒ no POAs" },
+    "poa_refund_balancing": {
+      "current_year_actual": 34173.29, "poa_1": 27570, "poa_2": 27570,
+      "expect_balancing": -20966.71, "note": "negative ⇒ refund; triggers reduce-POA flag"
+    },
+    "poa_jan_balancing_plus_next": {
+      "_scenario": "31 Jan 2027: balancing for 2025/26 + first POA for 2026/27",
+      "liability_2025_26": 55140, "poas_2025_26_each": 13874.50, "_poa_basis": "0.5 × 2024/25 liability 27749",
+      "poa_1_2026_27": 27570, "_poa1_basis": "0.5 × 2025/26 liability 55140",
+      "expect_jan_2027_payment": 54961.00,
+      "note": "EXTERNAL ANCHOR — reference workbook shows 54961; balloon flag set (2025/26 > 2024/25)"
+    }
+  }
+}

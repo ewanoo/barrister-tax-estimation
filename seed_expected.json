@@ -1,0 +1,109 @@
+{
+  "_about": "Expected engine output for seed_inputs.json at as_at_date 2026-10-05. Derived independently of any implementation and cross-checked against the reference workbook and HMRC worked examples. Kept separate from seed_inputs.json so the seed stays inputs-only. Use as the end-to-end integration test: load seed_inputs.json, run the engine with as_at_date=2026-10-05, assert against these. Tolerances per SPEC §15: £0.01 exact, £1 annualised/rate-derived. The main block assumes gross_pension=12000; the zero-pension variant is at the end.",
+
+  "ytd_aggregates": {
+    "turnover_to_date": 45960.00,
+    "chambers_fees_to_date": 9092.00,
+    "own_expenses_to_date": 5100.00,
+    "taxable_profit_to_date": 31768.00,
+    "net_landed_to_date": 44241.60,
+    "days_elapsed": 183,
+    "fraction_of_year": 0.501370,
+    "_working": "turnover 45960 − chambers 9092 − own_exp 5100 = profit 31768; days = (2026-10-05 − 2026-04-06)+1 = 183; 183/365 = 0.50137"
+  },
+
+  "step1_working_estimate": {
+    "historical_avg": 125000.00,
+    "live_projection": 63362.40,
+    "manual_delta": 50000.00,
+    "working_estimate": 113362.40,
+    "sanity_check_pct": -9.3,
+    "divergence_flag": "OK",
+    "_working": "projection = 31768 / 0.50137 = 63362.40; + delta 50000 = 113362.40; sanity = (113362.40−125000)/125000 = −9.3% (within 20% ⇒ OK). NB: run-rate alone (63362.40) would be −49.3% ⇒ CHECK — the delta is what reconciles it.",
+    "_tol": { "live_projection": 1.0, "working_estimate": 1.0 }
+  },
+
+  "step2_reserve": {
+    "income_tax_attrib": 30649.44,
+    "class4_charge": 3523.85,
+    "total_tax_ni": 34173.29,
+    "reserve_rate": 0.301453,
+    "reserve_rate_pct": 30.1,
+    "_working": "ANI = 113362.40 − 12000 = 101362.40 (taper); PA = 12570 − (101362.40−100000)/2 = 11888.80. income_tax = 0.20×49700 + 0.40×51773.60 = 9940 + 20709.44 = 30649.44. class4 = 0.06×37700 + 0.02×(113362.40−50270) = 2262 + 1261.85 = 3523.85. total = 34173.29; /113362.40 = 30.15%."
+  },
+
+  "step3_confidence_range": {
+    "lower_bound_pct": 30.1,
+    "upper_bound_pct": 37.0,
+    "_working": "lower = reserve rate this year WITH pension (30.1%); upper = (income_tax(125000,0)+class4(125000))/125000 = 46188.60/125000 = 37.0% — historical avg WITHOUT pension (flagged decision D1).",
+    "_flag": "D1 — asymmetric by design"
+  },
+
+  "step4_hold_now": {
+    "tax_ni_to_hold_now": 9576.52,
+    "_working": "reserve_rate 0.301453 × taxable_profit_to_date 31768 = 9576.52"
+  },
+
+  "vat_this_period": {
+    "period": "2026-07-01 to 2026-09-30",
+    "output_in_period": 3300.00,
+    "input_in_period": 690.00,
+    "net_vat_this_period": 2610.00,
+    "year_to_date": { "output_vat": 9192.00, "input_vat_reclaim": 2294.40, "net_vat_year": 6897.60 },
+    "_working": "in-period output = 0.20×(6000+2000+4000+3000+1500)=3300; in-period input = 0.20×(rent 3000 + other 200)=640 from receipts + expense VAT (rail 0 + texts 50)=50 ⇒ 690; net = 2610."
+  },
+
+  "dashboard": {
+    "hold_now_total": 12186.52,
+    "of_which_income_tax_ni": 9576.52,
+    "of_which_vat_this_period": 2610.00,
+    "savings_pot": 20000.00,
+    "surplus_or_shortfall": 7813.48,
+    "_working": "hold = 9576.52 + 2610 = 12186.52; 20000 − 12186.52 = +7813.48 (SURPLUS — exercises the surplus branch, opposite of the workbook sample's shortfall)."
+  },
+
+  "step6_projections": {
+    "projected_net_landed_year": 88241.44,
+    "take_home_before_pension": 79189.11,
+    "typical_fees_per_month": 7353.45,
+    "_working": "net_landed 44241.60 / 0.50137 = 88241.44; take_home_pre = working 113362.40 − total_tni 34173.29 = 79189.11; fees/mo = 88241.44/12 = 7353.45.",
+    "_tol": { "projected_net_landed_year": 1.0, "typical_fees_per_month": 1.0 }
+  },
+
+  "step7_pension": {
+    "net_cost": 9600.00,
+    "income_tax_no_pension": 35449.44,
+    "higher_rate_relief": 4800.00,
+    "basic_rate_at_source": 2400.00,
+    "total_relief": 7200.00,
+    "total_relief_pct_of_gross": 60,
+    "spendable_after_pension": 69589.11,
+    "sustainable_monthly_draw": 5799.09,
+    "_working": "net cost = 0.8×12000 = 9600. income_tax(113362.40,0) attrib = 35449.44 (PA tapered to 5888.80 without the pension). HR relief = 35449.44 − 30649.44 = 4800. at source = 0.20×12000 = 2400. total relief = 7200 = 60% of gross — the taper-zone pension also restores PA (£6000 of PA back at 40% = the extra £2400 over the basic 40% case). spendable = 79189.11 − 9600 = 69589.11; /12 = 5799.09."
+  },
+
+  "poa_schedule": {
+    "due_2026_07_31": { "label": "2025/26 payment on account #2", "amount": 13874.50, "basis": "0.5 × 2024/25 liability 27749" },
+    "next_vat_return": { "label": "VAT (Jul–Sep), due 2026-11-07", "amount": 2610.00 },
+    "due_2027_01_31": { "label": "2025/26 balancing + 2026/27 POA #1", "amount": 54961.00, "_working": "balancing 2025/26 = 55140 − 2×13874.50 = 27391; + POA#1 2026/27 = 0.5×55140 = 27570 ⇒ 54961", "flag": "BALLOON — 2025/26 (144k) > 2024/25 (93k)" },
+    "due_2027_07_31": { "label": "2026/27 payment on account #2", "amount": 27570.00 },
+    "due_2028_01_31": { "label": "2026/27 balancing + 2027/28 POA #1", "amount": -3880.06, "_working": "balancing 2026/27 = 34173.29 − 2×27570 = −20966.71 (refund); + POA#1 2027/28 = 0.5×34173.29 = 17086.65 ⇒ −3880.06 (net refund)", "flag": "REDUCE-POA — 2026/27 (34173) below 2025/26 (55140)" },
+    "_note": "amounts are independent of as_at_date; only the highlighted 'next' item depends on it. At 2026-10-05 the next upcoming item is the Jul–Sep VAT return (due 2026-11-07)."
+  },
+
+  "selected_receipt_rows": {
+    "rcpt-013_mensah": { "net_expected_to_land": 3600.00, "taxable_profit": 3000.00, "net_vat_this_receipt": 600.00, "mtd_quarter": "Q2" },
+    "rcpt-014_avery_override": { "net_expected_to_land": 3240.00, "taxable_profit": 2700.00, "net_vat_this_receipt": 540.00, "mtd_quarter": "Q2" }
+  },
+
+  "variant_zero_pension": {
+    "_about": "Same seed inputs but gross_pension = 0. Exercises the no-pension branch.",
+    "income_tax_attrib": 35449.44,
+    "class4_charge": 3523.85,
+    "total_tax_ni": 38973.29,
+    "reserve_rate_pct": 34.4,
+    "take_home_before_pension": 74389.11,
+    "spendable": 74389.11,
+    "_working": "with no pension, PA tapers further (ANI 113362.40 ⇒ PA 5888.80), income tax 35449.44; total 38973.29; /113362.40 = 34.38%; no pension set-aside so spendable = take_home = 74389.11."
+  }
+}
